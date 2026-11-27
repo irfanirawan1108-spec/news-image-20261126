@@ -1,27 +1,31 @@
-#!/usr/bin/env python3
-"""Graded entrypoint for the make.fun news-image-20261126 entry.
+"""Publish the pre-rendered front page for grading.
 
-Copies the pre-rendered entry.png (produced by render.py) into the
-directory named by $MAKEFUN_OUTPUT_DIR (default /output).
-Standard library only. No network, no randomness, no writes elsewhere.
-"""
+The graded entrypoint for the news-image-20261126 entry: it places a copy
+of entry.png (rendered in advance by render.py) into the directory named by
+MAKEFUN_OUTPUT_DIR, so the scorer can find the image. Standard library only;
+no network access and no randomness."""
 
-import os
-import shutil
-import sys
+from __future__ import annotations
+
+from os import environ
+from pathlib import Path
+from shutil import copyfile
 
 
-def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    source = os.path.join(here, "entry.png")
-    if not os.path.isfile(source):
-        sys.stderr.write("entry.png missing next to main.py\n")
-        return 1
-    target_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(target_dir, exist_ok=True)
-    shutil.copyfile(source, os.path.join(target_dir, "entry.png"))
-    return 0
+def _destination_dir() -> Path:
+    raw = environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    return Path(raw)
+
+
+def _source_image() -> Path:
+    return Path(__file__).resolve().parent / "entry.png"
+
+
+def main() -> None:
+    target_dir = _destination_dir()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    copyfile(_source_image(), target_dir / "entry.png")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
